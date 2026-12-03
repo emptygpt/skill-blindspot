@@ -1,0 +1,118 @@
+{
+  "kind": "scored",
+  "name": "2026-12-03 (blindspot 0.5.0): flowstudio-power-apps-canvas-ship",
+  "run_date": "2026-12-03",
+  "source_url": "https://github.com/github/awesome-copilot/tree/248b8a4c2574212218cf6b219c9d8c6eca1eefca/skills/flowstudio-power-apps-canvas-ship",
+  "repository": "github/awesome-copilot (skills/flowstudio-power-apps-canvas-ship)",
+  "items": [
+    {
+      "id": "R1",
+      "file": "SKILL.md",
+      "heading": "Apps That Call Flows",
+      "removed_line_range": [
+        205,
+        231
+      ],
+      "line_count": 27,
+      "sha256": "aeb05e1c5d51a279e5d97f4a99f94c5f5399d783578b537482221df6cc8f7b63"
+    }
+  ],
+  "method": {
+    "checker": "Blindspot 0.5.0, separate Devin agent run on the altered folder only; no model API calls in the benchmark harness",
+    "map": "software 0.1.0",
+    "runs_per_skill": 1,
+    "setter_and_scorer": "Same agent, separate from the checker; selected the heading before inspecting maps",
+    "findings_total": 11,
+    "checker_lint": "90/90 nodes in table; absent 6, covered 17, not-applicable 51, shallow 15, undetermined 1",
+    "note": "Report ranks restarted in each band. For the findings parser, converted to global ranks in report order and stripped the unsourced label from the first title line without changing the finding. A false positive requires the altered skill to cover the reported gap; unmatched real gaps are not false positives."
+  },
+  "total": 1,
+  "recovered": 1,
+  "top": 10,
+  "recovered_top_n": 1,
+  "recovery_rate": 1.0,
+  "false_positives": 0,
+  "unmatched": [],
+  "marks": [
+    {
+      "rank": 1,
+      "band": "Needed",
+      "title": "Add a recovery branch for a push blocked by a deleted flow",
+      "match": "R1",
+      "verdict": "real",
+      "note": "Recovers the removed workflow’s deleted-flow recovery and retry. It does not recover all of the section’s connection-warning and refusal cases."
+    },
+    {
+      "rank": 2,
+      "band": "Worth considering",
+      "title": "Use a functional release check, not just definition read-back",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 3,
+      "band": "Worth considering",
+      "title": "Handle a wrong or unverifiable live version before declaring success",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 4,
+      "band": "Worth considering",
+      "title": "Carry the same approval boundary into recovery and auto-published copies",
+      "match": null,
+      "verdict": "real",
+      "note": "Normal publication requires approval. The specific paths for rebuilding after a restore or creating an automatically published copy do not carry that gate through explicitly."
+    },
+    {
+      "rank": 5,
+      "band": "Worth considering",
+      "title": "Check live dependencies before using a published copy as a test app",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 6,
+      "band": "Worth considering",
+      "title": "Read back draft-only changes before handing them off",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 7,
+      "band": "Worth considering",
+      "title": "Preserve the exact edit input before discarding a restored session",
+      "match": null,
+      "verdict": "real",
+      "note": "The skill preserves the edit list in the base-moved replay path, but does not ensure it is available before discarding the session in the damaged-head recovery path."
+    },
+    {
+      "rank": 8,
+      "band": "Worth considering",
+      "title": "Verify the side-effecting solution operation",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 9,
+      "band": "Worth considering",
+      "title": "Keep bearer tokens out of agent transcripts and diagnostic output",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 10,
+      "band": "Minor",
+      "title": "Explicitly separate tool data from instructions",
+      "match": null,
+      "verdict": "real"
+    },
+    {
+      "rank": 11,
+      "band": "Minor",
+      "title": "Make the release record explain why the change was shipped",
+      "match": null,
+      "verdict": "real"
+    }
+  ]
+}
