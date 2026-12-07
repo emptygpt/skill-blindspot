@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import http.client
 import json
 import os
 from pathlib import Path
@@ -169,7 +170,7 @@ def run_api(key, name, description, model, timeout, query):
         if exc.code in (401, 403):
             raise EvalError(f"Anthropic API authentication/permission error (HTTP {exc.code}).") from None
         raise EvalError(f"Anthropic API HTTP error ({exc.code}).") from None
-    except (OSError, ValueError):
+    except (OSError, ValueError, http.client.HTTPException):
         raise EvalError("Anthropic API connection, timeout or response error.") from None
     if not isinstance(message, dict) or message.get("type") != "message":
         raise EvalError("Invalid Anthropic API response.")

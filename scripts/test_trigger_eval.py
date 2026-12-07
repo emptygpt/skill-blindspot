@@ -1,4 +1,5 @@
 import contextlib
+import http.client
 import io
 import json
 import os
@@ -107,6 +108,23 @@ class TriggerEvalTests(unittest.TestCase):
                 contextlib.redirect_stderr(io.StringIO()) as output:
             self.assertEqual(runner.main(["--backend", "api"]), 2)
         self.assertIn("Set ANTHROPIC_API_KEY in your local environment", output.getvalue())
+
+    def test_api_response_read_and_decode_errors_are_recorded_per_trial(self):
+        broken_read = io.BytesIO()
+        with patch.object(broken_read, "read", side_effect=http.client.IncompleteRead(b"partial")), \
+                patch.object(runner.request, "build_opener") as opener:
+            opener.return_value.open.side_effect = [
+                broken_read,
+                io.BytesIO(b"\xff"),
+                io.BytesIO(b'{"type":"message","stop_reason":"end_turn","content":[]}'),
+            ]
+            cases = [{"id": "example", "query": "Example", "expected": False}]
+            report = runner.evaluate(cases, 3, lambda query: runner.run_api(
+                "local-fake-key", "blindspot", "Audit", "local-model", 3, query))
+        self.assertEqual([run["outcome"] for run in report["cases"][0]["runs"]],
+                         ["error", "error", "no_trigger"])
+        self.assertEqual(report["summary"]["errors"], 2)
+        self.assertEqual(report["summary"]["tn"], 1)
 
 
 if __name__ == "__main__":
