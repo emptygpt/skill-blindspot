@@ -85,6 +85,7 @@ class TriggerEvalTests(unittest.TestCase):
                 staged = Path(kwargs["cwd"]) / ".claude" / "skills" / selected / "SKILL.md"
                 self.assertEqual(staged.read_text(encoding="utf-8"), "local skill fixture")
                 self.assertIn("stream-json", command)
+                self.assertEqual(command[command.index("--setting-sources") + 1], "user,project")
                 if "meeting-recap" in kwargs["input"]:
                     raise subprocess.TimeoutExpired(command, kwargs["timeout"])
                 return subprocess.CompletedProcess(command, 0, stdout=trace(SUCCESS))

@@ -13,7 +13,7 @@ This validates the case files and tests the scoring on simulated outcomes. It do
 
 ## Run on your own machine
 
-Use a recent Claude Code CLI on `PATH` and local authentication. Run each skill separately so the result measures selection when that one skill is available.
+Use a recent Claude Code CLI on `PATH` and local authentication. Run each skill separately. The temporary project isolates it from the source checkout; the CLI still loads user settings so an `apiKeyHelper` can authenticate. User-level skills can therefore affect routing. For a single-skill baseline, use a clean Claude Code profile configured with your approved authentication.
 
 ```sh
 python3 evals/run_trigger_eval.py --backend cli --runs 3 --out /tmp/blindspot-trigger.json

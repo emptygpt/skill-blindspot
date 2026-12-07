@@ -166,7 +166,7 @@ def cli_trigger(trace, name):
 def run_cli(executable, project, name, model, timeout, query):
     command = [
         executable, "--print", "--output-format", "stream-json", "--verbose",
-        "--setting-sources", "project", "--settings", '{"disableAllHooks":true}',
+        "--setting-sources", "user,project", "--settings", '{"disableAllHooks":true}',
         "--strict-mcp-config", "--mcp-config", '{"mcpServers":{}}',
         "--tools", "Skill", "--allowedTools", "Skill",
         "--permission-mode", "dontAsk", "--no-session-persistence",
