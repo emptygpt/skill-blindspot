@@ -52,6 +52,8 @@ npx skills add emptygpt/skill-blindspot
 
 或者把 `skills/blindspot/` 复制到你的 Agent 的 skills 目录，底图在它里面的 `maps/` 目录。然后对 Agent 说：「用视频底图对 `path/to/my-skill` 跑 blindspot」。
 
+要验证 Skill 在什么情况下会被选中，可运行[本地触发评估](evals/README.md)。
+
 ## 仓库里的底图
 
 可以直接用。每个节点都写明出处，不用自己再去搜。范围和细节见 [skills/blindspot/maps/INDEX.md](skills/blindspot/maps/INDEX.md)。
