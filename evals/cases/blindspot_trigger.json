@@ -1,0 +1,55 @@
+{
+  "skill": "blindspot",
+  "should_trigger": [
+    {
+      "id": "explicit-audit",
+      "query": "Use blindspot to check our onboarding-guide Skill for missing stages before we publish the Skill. It currently outlines the guide, drafts it, and hands it off.",
+      "expected": true,
+      "rationale": "Explicitly requests a missing-stage audit of an agent skill."
+    },
+    {
+      "id": "implicit-domain-gaps",
+      "query": "I have a Skill that turns interview transcripts into a short podcast trailer. It picks clips and assembles them. What parts of a professional trailer workflow does this Skill miss?",
+      "expected": true,
+      "rationale": "Requests domain coverage without naming the audit skill."
+    },
+    {
+      "id": "recheck-after-edit",
+      "query": "I added fact-checking and a final export review to my video-production Skill after its gap audit. Can you re-check it to see what workflow gaps are still open?",
+      "expected": true,
+      "rationale": "Re-checks an edited skill rather than revising it."
+    },
+    {
+      "id": "sourced-checklist-zh",
+      "query": "我还没开始写小红书笔记 Skill。先给我一份带出处的流程清单，告诉我一个负责从选题到交稿的 Skill 应该覆盖哪些环节。",
+      "expected": true,
+      "rationale": "Asks for a sourced checklist before the target skill exists."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "id": "generic-code-review",
+      "query": "Review this pull request for bugs and readability issues in the Python implementation.",
+      "expected": false,
+      "rationale": "Reviews code, not the domain coverage of an agent skill."
+    },
+    {
+      "id": "write-new-skill",
+      "query": "Write a new SKILL.md that turns my three supplied steps into a reusable note-taking Skill. Keep the workflow exactly as given.",
+      "expected": false,
+      "rationale": "Asks for authoring only, not an audit or sourced checklist."
+    },
+    {
+      "id": "yaml-lint",
+      "query": "这个 SKILL.md 的 YAML front matter 解析失败了。只帮我找出造成语法错误的那一行。",
+      "expected": false,
+      "rationale": "Checks syntax only, not missing workflow stages."
+    },
+    {
+      "id": "test-coverage",
+      "query": "How do branch coverage and line coverage differ when I run coverage.py on a Python package?",
+      "expected": false,
+      "rationale": "Coverage refers to tests exercising code, not an agent skill's domain coverage."
+    }
+  ]
+}

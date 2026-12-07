@@ -52,6 +52,8 @@ npx skills add emptygpt/skill-blindspot
 
 Or copy `skills/blindspot/` into your agent's skills folder. The maps come with it. Then ask your agent: "run blindspot on `path/to/my-skill` with the video map", or name another map from the table below.
 
+To check when the skill is selected, see the [local trigger evals](evals/README.md).
+
 ## Maps in this repository
 
 Use them directly. Every node cites its source, so you do not have to search for one. Details and scope: [skills/blindspot/maps/INDEX.md](skills/blindspot/maps/INDEX.md).

@@ -1,0 +1,55 @@
+{
+  "skill": "skill-creator-tdd",
+  "should_trigger": [
+    {
+      "id": "explicit-test-first-skill",
+      "query": "Use skill-creator-tdd to build a meeting-recap Skill. Start with prompts that reveal what an agent gets wrong without the Skill, then write the smallest instructions that address those failures.",
+      "expected": true,
+      "rationale": "Explicitly requests test-first authoring of an agent skill."
+    },
+    {
+      "id": "baseline-before-draft",
+      "query": "I want an agent Skill that turns release notes into a support handoff. Before writing its instructions, design representative tasks and observe how the agent fails without the Skill. Then use those failures to guide the draft.",
+      "expected": true,
+      "rationale": "Requests a failing baseline and then skill authoring based on results."
+    },
+    {
+      "id": "regression-test-for-skill",
+      "query": "My agenda-writing Skill keeps inventing owners for unassigned tasks. First write a case that reproduces this in the agent, then edit the Skill instructions and rerun the case plus existing examples.",
+      "expected": true,
+      "rationale": "Requests a fail-fix-retest loop for existing agent instructions."
+    },
+    {
+      "id": "test-first-authoring-zh",
+      "query": "帮我用测试驱动的方式写一个会议纪要 Skill：先用几个场景验证没有这个 Skill 时哪里做不好，再补最少的指令，最后重跑同一批场景。",
+      "expected": true,
+      "rationale": "Requests the test-first skill authoring loop in Chinese."
+    }
+  ],
+  "should_not_trigger": [
+    {
+      "id": "application-tdd",
+      "query": "Use red-green-refactor to implement a Python date formatter. Start with an ordinary unit test that fails on leap day.",
+      "expected": false,
+      "rationale": "Requests test-driven application code, not an agent skill."
+    },
+    {
+      "id": "audit-only",
+      "query": "My newsletter Skill outlines, drafts and schedules issues. What professional workflow stages are missing? Give me an audit, but do not change the Skill.",
+      "expected": false,
+      "rationale": "Requests a read-only domain-gap audit, not test-first skill authoring."
+    },
+    {
+      "id": "explain-tdd",
+      "query": "Explain the difference between test-driven development and writing tests after implementation. Don't create or change anything.",
+      "expected": false,
+      "rationale": "Asks for a conceptual explanation without a skill authoring task."
+    },
+    {
+      "id": "rename-only-zh",
+      "query": "这个 Skill 只改标题里的一个错字，不要动流程、指令或测试。",
+      "expected": false,
+      "rationale": "Requests a cosmetic edit explicitly outside a test-first workflow."
+    }
+  ]
+}
