@@ -93,6 +93,7 @@ class TriggerEvalTests(unittest.TestCase):
             cases = runner.EVALS / "cases" / "skill_creator_tdd_trigger.json"
             with patch.object(runner.shutil, "which", return_value="/local/claude"), \
                     patch.object(runner.subprocess, "run", side_effect=fake_cli), \
+                    patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": directory}), \
                     contextlib.redirect_stdout(io.StringIO()):
                 status = runner.main(["--cases", str(cases), "--skill-dir", str(local_skill),
                                       "--out", str(result_file)])
@@ -103,6 +104,23 @@ class TriggerEvalTests(unittest.TestCase):
             self.assertEqual(report["cases"][0]["runs"],
                              [{"outcome": "error", "error": "Claude Code timed out."}])
             self.assertIsNone(report["cases"][0]["trigger_rate"])
+
+    def test_cli_rejects_a_personal_skill_before_running_a_trial(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = [("", root / ".claude"), (str(root / "profile"), root / "profile")]
+            for config_env, config in paths:
+                with self.subTest(config=config):
+                    (config / "skills" / "blindspot").mkdir(parents=True)
+                    with patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": config_env}), \
+                            patch.object(runner.Path, "home", return_value=root), \
+                            patch.object(runner.shutil, "which", return_value="/local/claude"), \
+                            patch.object(runner.subprocess, "run") as run, \
+                            contextlib.redirect_stderr(io.StringIO()) as output:
+                        self.assertEqual(runner.main(["--backend", "cli"]), 2)
+                    run.assert_not_called()
+                    self.assertIn("/skills/blindspot/ can shadow the test copy", output.getvalue())
+                    self.assertIn("Move it aside", output.getvalue())
 
     def test_api_uses_description_and_a_tool_call_not_generated_text(self):
         messages = [

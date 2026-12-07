@@ -187,6 +187,15 @@ def run_cli(executable, project, name, model, timeout, query):
         raise EvalError("Could not start Claude Code.") from None
 
 
+def reject_personal_skill(name):
+    override = os.environ.get("CLAUDE_CONFIG_DIR")
+    config = Path(override).expanduser() if override else Path.home() / ".claude"
+    if (config / "skills" / name).is_dir():
+        location = "$CLAUDE_CONFIG_DIR" if override else "~/.claude"
+        raise EvalError(f"A personal skill at {location}/skills/{name}/ can shadow the test copy. "
+                        "Move it aside before running the CLI eval.")
+
+
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -316,6 +325,7 @@ def main(argv=None):
         if backend == "cli":
             if not executable:
                 raise EvalError("Claude Code CLI not found on PATH; install it or use --backend api.")
+            reject_personal_skill(name)
             model = args.model
             with tempfile.TemporaryDirectory(prefix="trigger-eval-") as project:
                 shutil.copytree(source, Path(project) / ".claude" / "skills" / name)

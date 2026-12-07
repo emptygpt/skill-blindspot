@@ -15,6 +15,8 @@ This validates the case files and tests the scoring on simulated outcomes. It do
 
 Use a recent Claude Code CLI on `PATH` and local authentication. Run each skill separately. The temporary project isolates it from the source checkout; the CLI still loads user settings so an `apiKeyHelper` can authenticate. User-level skills can therefore affect routing. For a single-skill baseline, use a clean Claude Code profile configured with your approved authentication.
 
+If your profile already has a same-named directory under `~/.claude/skills/` (or `$CLAUDE_CONFIG_DIR/skills/` when set in the environment), the runner stops before starting the CLI. Move the personal skill aside so the temporary copy can be tested, then restore it after the eval. Other personal or managed customizations can still affect routing.
+
 ```sh
 python3 evals/run_trigger_eval.py --backend cli --runs 3 --out /tmp/blindspot-trigger.json
 
