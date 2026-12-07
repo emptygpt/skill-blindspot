@@ -29,6 +29,29 @@ SUCCESS = {"type": "result", "subtype": "success", "is_error": False}
 
 
 class TriggerEvalTests(unittest.TestCase):
+    def test_api_description_reads_plain_quoted_and_block_yaml_scalars(self):
+        cases = [
+            ("Audit missing stages.\n  Use for workflow gaps.\n\n  Also re-check edits.",
+             "Audit missing stages. Use for workflow gaps.\nAlso re-check edits."),
+            ("Audit workflow#stages # ignore", "Audit workflow#stages"),
+            ("'Check the author''s #tags' # ignore", "Check the author's #tags"),
+            ('"Check \\"gaps\\" and #tags" # ignore', 'Check "gaps" and #tags'),
+            ("| # literal\n  First line.\n    Deeper.\n  Last line.\n",
+             "First line.\n  Deeper.\nLast line.\n"),
+            (">- # folded\n  First line.\n  Second line.\n\n    Keep indentation.\n  Last line.",
+             "First line. Second line.\n\n  Keep indentation.\nLast line."),
+            (">+2\n  First line.\n\n  New paragraph.\n\n",
+             "First line.\nNew paragraph.\n\n\n"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            skill_doc = Path(directory) / "SKILL.md"
+            for scalar, expected in cases:
+                with self.subTest(scalar=scalar):
+                    skill_doc.write_text(
+                        f"---\nname: example\ndescription: {scalar}\nmetadata:\n  version: 1\n---\nBody",
+                        encoding="utf-8")
+                    self.assertEqual(runner.read_description(skill_doc), expected)
+
     def test_offline_cases_do_not_require_backends_or_skill_checkouts(self):
         case_files = [runner.DEFAULT_CASES, runner.EVALS / "cases" / "skill_creator_tdd_trigger.json"]
         for path in case_files:

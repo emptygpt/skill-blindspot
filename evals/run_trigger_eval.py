@@ -49,6 +49,60 @@ def load_cases(path):
     return name, cases
 
 
+def fold_scalar(lines, folded):
+    pieces = []
+    previous = None
+    for index, line in enumerate(lines):
+        if not line:
+            continue
+        if previous is None:
+            pieces.append("\n" * index)
+        else:
+            gap = index - previous
+            more_indented = line[0].isspace() or lines[previous][0].isspace()
+            if folded and not more_indented:
+                pieces.append(" " if gap == 1 else "\n" * (gap - 1))
+            else:
+                pieces.append("\n" * gap)
+        pieces.append(line)
+        previous = index
+    pieces.append("\n" * (len(lines) if previous is None else len(lines) - previous))
+    return "".join(pieces)
+
+
+def block_description(indicator, lines):
+    explicit = next((int(ch) for ch in indicator[1:] if ch.isdigit()), None)
+    first = next((line for line in lines if line.strip()), "")
+    indent = explicit or len(first) - len(first.lstrip(" "))
+    if any(line.strip() and not line.startswith(" " * indent) for line in lines):
+        raise EvalError("Invalid indentation in the SKILL.md description.")
+    value = fold_scalar([line[indent:] for line in lines], folded=indicator.startswith(">"))
+    if "+" in indicator:
+        return value
+    trimmed = value.rstrip("\n")
+    return trimmed + "\n" if trimmed and "-" not in indicator else trimmed
+
+
+def strip_yaml_comment(value):
+    return re.split(r"(?:^|\s+)#", value, maxsplit=1)[0].strip()
+
+
+def description_scalar(value, lines):
+    if value.startswith(("'", '"')):
+        pattern = r"'((?:[^']|'')*)'" if value.startswith("'") else r'"(?:[^"\\]|\\.)*"'
+        match = re.match(pattern, value)
+        if not match or not re.fullmatch(r"(?:\s+#.*)?", value[match.end():]):
+            raise EvalError("Invalid quoted SKILL.md description.")
+        if value.startswith("'"):
+            return match[1].replace("''", "'")
+        return json.loads(match[0])
+    value = strip_yaml_comment(value)
+    if re.fullmatch(r"[|>](?:[1-9][+-]?|[+-][1-9]?|)", value):
+        return block_description(value, lines)
+    continuation = [strip_yaml_comment(line) for line in lines]
+    return fold_scalar([value] + continuation, folded=True).strip()
+
+
 def read_description(path):
     lines = path.read_text(encoding="utf-8").splitlines()
     if not lines or lines[0] != "---" or "---" not in lines[1:]:
@@ -56,19 +110,13 @@ def read_description(path):
     header = lines[1:lines.index("---", 1)]
     for i, line in enumerate(header):
         if line.startswith("description:"):
-            value = line.partition(":")[2].strip()
-            if value in (">", ">-", ">+", "|", "|-", "|+"):
-                block = []
-                for part in header[i + 1:]:
-                    if part and not part[0].isspace():
-                        break
-                    block.append(part.strip())
-                value = (" " if value.startswith(">") else "\n").join(block).strip()
-            elif value.startswith('"'):
-                value = json.loads(value)
-            elif value.startswith("'") and value.endswith("'"):
-                value = value[1:-1].replace("''", "'")
-            if value:
+            continuation = []
+            for part in header[i + 1:]:
+                if part.strip() and not part.startswith(" "):
+                    break
+                continuation.append(part)
+            value = description_scalar(line.partition(":")[2].strip(), continuation)
+            if value.strip():
                 return value
             break
     raise EvalError("SKILL.md needs a non-empty front matter description.")
